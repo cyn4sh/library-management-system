@@ -41,6 +41,17 @@ A full-stack library management system. This repository contains a NestJS API wi
 | `BookDetail` reads the id with `useParams()` and fetches `GET /books/:id` | [client/src/pages/BookDetail.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/pages/BookDetail.jsx) |
 | `VITE_API_URL` pointing at the NestJS backend | [client/.env](https://github.com/cyn4sh/library-management-system/blob/main/client/.env) |
 
+## Assignment Files (Week 4: Reading List, Auth Flow & Space Booking Form)
+
+| Requirement | File |
+| --- | --- |
+| Reading list reducer (`ADD_BOOK`, `REMOVE_BOOK`, `CLEAR_LIST`) persisted to and restored from `localStorage` | [client/src/context/ReadingListContext.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/context/ReadingListContext.jsx) |
+| Routes wrapped in `<ReadingListProvider>` | [client/src/App.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/App.jsx) |
+| Controlled login and register forms posting to `/auth/login` and `/auth/register`, storing the JWT in `localStorage` | [LoginPage.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/pages/LoginPage.jsx), [RegisterPage.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/pages/RegisterPage.jsx) |
+| Protected route redirecting to `/login` when there is no token | [client/src/components/ProtectedRoute.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/components/ProtectedRoute.jsx) |
+| Space booking form with a space dropdown and date, start and end time inputs | [client/src/pages/SpaceBookingPage.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/pages/SpaceBookingPage.jsx) |
+| Navbar showing the reading list count | [client/src/components/Navbar.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/components/Navbar.jsx) |
+
 ## Tech Stack
 
 - NestJS and TypeScript (backend)
@@ -70,8 +81,10 @@ library-management-system/
 │   └── .env.example          # Environment variable template
 ├── client/
 │   ├── src/
-│   │   ├── pages/            # HomePage and BookDetail
-│   │   ├── components/       # BookGrid, BookCard and SearchBar
+│   │   ├── pages/            # Home, BookDetail, Login, Register, SpaceBooking
+│   │   ├── components/       # BookGrid, BookCard, SearchBar, Navbar, ProtectedRoute, ReadingListButton
+│   │   ├── context/          # ReadingListContext
+│   │   ├── lib/              # Token helpers (localStorage)
 │   │   ├── App.jsx           # Routes
 │   │   ├── main.jsx          # BrowserRouter
 │   │   └── index.css         # Tailwind theme
@@ -152,6 +165,10 @@ library-management-system/
 - Book detail page at `/books/:id` showing title, author, genre, year, ISBN and copies
 - Genre filter and a live search bar (title or author), debounced by 400 ms
 - Skeleton loading, a clear error message and an empty state for searches with no results
+- Reading list with add, remove and clear, kept in `localStorage` so it survives a refresh
+- Register and login forms wired to the API, with the JWT stored in `localStorage`
+- Protected `/booking` route that redirects to the login page when there is no token
+- Space booking form (space, date, start and end time). Bookings are not sent to the API yet, because it has no bookings endpoint.
 
 ## API Endpoints
 
