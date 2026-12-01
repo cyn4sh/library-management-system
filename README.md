@@ -52,6 +52,18 @@ A full-stack library management system. This repository contains a NestJS API wi
 | Space booking form with a space dropdown and date, start and end time inputs | [client/src/pages/SpaceBookingPage.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/pages/SpaceBookingPage.jsx) |
 | Navbar showing the reading list count | [client/src/components/Navbar.jsx](https://github.com/cyn4sh/library-management-system/blob/main/client/src/components/Navbar.jsx) |
 
+## Assignment Files (Week 5: Borrow Tracking, Space Booking & Admin Routes)
+
+| Requirement | File |
+| --- | --- |
+| `BorrowStatus` and `BookingStatus` enums, `BorrowRequest`, `Space` and `Booking` models | [api/prisma/schema.prisma](https://github.com/cyn4sh/library-management-system/blob/main/api/prisma/schema.prisma) |
+| Migration adding the new tables | [migration.sql](https://github.com/cyn4sh/library-management-system/blob/main/api/prisma/migrations/20261201080141_add_borrow_requests_and_bookings/migration.sql) |
+| `POST /borrow-requests` creates one request per book; librarian-only `PATCH /borrow-requests/:id` updates status and computes `fineAmount` on a late return | [borrow-requests.controller.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/borrow-requests/borrow-requests.controller.ts), [borrow-requests.service.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/borrow-requests/borrow-requests.service.ts), [borrow-requests.module.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/borrow-requests/borrow-requests.module.ts), [create-borrow-request.dto.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/borrow-requests/dto/create-borrow-request.dto.ts) |
+| `POST /bookings` runs a `findFirst` conflict check and throws `ConflictException` on overlap | [bookings.controller.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/bookings/bookings.controller.ts), [bookings.service.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/bookings/bookings.service.ts), [bookings.module.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/bookings/bookings.module.ts), [create-booking.dto.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/bookings/dto/create-booking.dto.ts) |
+| Pure, typed `calculateFine(dueDate, returnDate, ratePerDay)` | [fine-calculator.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/borrow-requests/fine-calculator.ts) |
+| Unit tests for on-time, late and partial-day returns (run with Vitest, which uses Jest-compatible syntax; `npm test` in `api/`) | [fine-calculator.spec.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/borrow-requests/fine-calculator.spec.ts) |
+| Admin routes: `GET /borrow-requests` and `GET /bookings` (librarian only) | [borrow-requests.controller.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/borrow-requests/borrow-requests.controller.ts), [bookings.controller.ts](https://github.com/cyn4sh/library-management-system/blob/main/api/src/bookings/bookings.controller.ts) |
+
 ## Tech Stack
 
 - NestJS and TypeScript (backend)
@@ -186,6 +198,20 @@ library-management-system/
 | POST | `/books` | `LIBRARIAN` | Create a book. |
 | PATCH | `/books/:id` | `LIBRARIAN` | Update a book. |
 | DELETE | `/books/:id` | `LIBRARIAN` | Delete a book. |
+| POST | `/borrow-requests` | Logged in | Create one request per id in `bookIds`. |
+| GET | `/borrow-requests/mine` | Logged in | List your own requests. |
+| GET | `/borrow-requests` | `LIBRARIAN` | List all requests, optional `status` filter. |
+| PATCH | `/borrow-requests/:id` | `LIBRARIAN` | Update status. Approval sets a due date; a return calculates the fine. |
+| POST | `/bookings` | Logged in | Book a space. Returns 409 if the time overlaps a confirmed booking. |
+| GET | `/bookings/mine` | Logged in | List your own bookings. |
+| GET | `/bookings` | `LIBRARIAN` | List all bookings. |
+
+### Borrowing and booking rules
+
+- A request moves `PENDING` to `APPROVED` or `REJECTED`, then `APPROVED` to `RETURNED`. Any other change returns 400.
+- Approval sets the due date to 14 days later.
+- Fine: 100 per late day, and a partly late day counts as a full day. On-time returns cost 0.
+- Two bookings overlap when they share a space, the new start is before the existing end, and the new end is after the existing start. Cancelled bookings are ignored, and back-to-back bookings are allowed.
 
 ### Listing books
 
