@@ -37,8 +37,14 @@ const catalog: Record<string, BookData[]> = {
 };
 
 async function main() {
-  // Clear books first so running the seed twice doesn't create duplicates
+  // Borrow requests reference books, so they must go before the books
+  await prisma.borrowRequest.deleteMany();
+  // Clear books so running the seed twice doesn't create duplicates
   await prisma.book.deleteMany();
+
+  for (const name of ['Quiet Study Room', 'Group Study Room', 'Computer Lab', 'Seminar Room']) {
+    await prisma.space.upsert({ where: { name }, update: {}, create: { name } });
+  }
 
   // Sample ISBNs: 978 followed by a zero-padded counter, unique per book
   let isbnCounter = 1;
@@ -60,7 +66,7 @@ async function main() {
     });
   }
 
-  console.log('Seeded 4 genres and 16 books');
+  console.log('Seeded 4 genres, 16 books and 4 spaces');
 }
 
 main()
